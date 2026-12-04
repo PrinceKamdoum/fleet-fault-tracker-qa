@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<section class="cards">
+  <div class="card"><div class="value" data-testid="kpi-open">{{ kpis.open }}</div><div class="label">Open faults</div></div>
+  <div class="card"><div class="value" data-testid="kpi-critical">{{ kpis.critical_open }}</div><div class="label">Critical open</div></div>
+  <div class="card"><div class="value" data-testid="kpi-closure">{{ kpis.closure_rate_percent }} %</div><div class="label">Closure rate</div></div>
+  <div class="card"><div class="value" data-testid="kpi-mttr">{{ kpis.mttr_hours if kpis.mttr_hours is not none else "n/a" }}</div><div class="label">MTTR (hours)</div></div>
+</section>
+<table data-testid="fault-table">
+  <thead><tr><th>#</th><th>Vehicle</th><th>Component</th><th>Severity</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+  {% for f in faults %}
+    <tr data-testid="fault-row-{{ f.id }}">
+      <td>{{ f.id }}</td><td>{{ f.vehicle_id }}</td><td>{{ f.component }}</td>
+      <td class="sev-{{ f.severity }}">{{ f.severity }}</td>
+      <td data-testid="status-{{ f.id }}">{{ f.status.replace('_', ' ') }}</td>
+      <td>
+        {% if f.status == 'open' %}
+          <form method="post" action="{{ url_for('change_status', fault_id=f.id) }}"><input type="hidden" name="status" value="in_progress"><button data-testid="start-{{ f.id }}">Start work</button></form>
+        {% endif %}
+        {% if f.status != 'closed' %}
+          <form method="post" action="{{ url_for('change_status', fault_id=f.id) }}"><input type="hidden" name="status" value="closed"><button data-testid="close-{{ f.id }}">Close</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" data-testid="empty-state">No faults reported yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

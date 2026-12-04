@@ -1,0 +1,29 @@
+[project]
+name = "fleet-fault-tracker-qa"
+version = "1.0.0"
+description = "Test automation showcase: unit, API and browser tests with CI for a small fault-tracking web app."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "unit: fast tests of business rules",
+    "api: HTTP-level tests with the Flask test client",
+    "e2e: browser tests with Playwright",
+]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "PT"]
