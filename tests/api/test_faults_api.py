@@ -96,6 +96,14 @@ def test_patch_unknown_fault_returns_404(client):
     assert client.patch("/api/faults/42", json={"status": "closed"}).status_code == 404
 
 
+@pytest.mark.parametrize("body", [[1], [], "abc", 42])
+def test_patch_with_non_object_body_returns_400(client, valid_fault, body):
+    fid = create(client, valid_fault).get_json()["id"]
+    response = client.patch(f"/api/faults/{fid}", json=body)
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "Request body must be a JSON object."}
+
+
 def test_kpis_endpoint_reflects_changes(client, valid_fault):
     assert client.get("/api/kpis").get_json()["open"] == 0
     fid = create(client, valid_fault).get_json()["id"]
