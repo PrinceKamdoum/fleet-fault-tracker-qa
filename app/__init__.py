@@ -62,7 +62,9 @@ def create_app(db_path: str = ":memory:", seed: bool = False) -> Flask:
         fault = repo.get(fault_id)
         if fault is None:
             return jsonify(error="Fault not found."), 404
-        payload = request.get_json(silent=True) or {}
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify(error="Request body must be a JSON object."), 400
         target = payload.get("status")
         if target not in STATUSES:
             return jsonify(error=f"Status must be one of: {', '.join(STATUSES)}."), 400
