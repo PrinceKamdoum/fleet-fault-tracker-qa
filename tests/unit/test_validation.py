@@ -81,5 +81,12 @@ def test_non_string_text_field_is_rejected(valid_fault, field, value):
     assert field in validate_fault({**valid_fault, field: value})
 
 
+@pytest.mark.parametrize("field", ["component", "description"])
+@pytest.mark.parametrize("value", [True, None], ids=["bool", "null"])
+def test_bool_and_null_text_field_is_rejected_as_non_text(valid_fault, field, value):
+    # str(True) and str(None) are too short for a description, so check the message, not only the field.
+    assert validate_fault({**valid_fault, field: value})[field] == f"{field.capitalize()} must be text."
+
+
 def test_missing_fields_report_every_error():
     assert set(validate_fault({})) == {"vehicle_id", "component", "severity", "description"}

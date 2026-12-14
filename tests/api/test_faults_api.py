@@ -50,6 +50,8 @@ def test_create_with_invalid_data_returns_422_with_field_errors(client, valid_fa
     [
         ("component", 123),  # a number as component
         ("description", 12345678901),  # a number long enough to pass the length check
+        ("component", True),  # a boolean
+        ("component", None),  # JSON null
     ],
 )
 def test_create_with_non_string_field_returns_422(client, valid_fault, field, value):
