@@ -50,6 +50,13 @@ class Fault:
         }
 
 
+def _clean_text(value: object) -> str | None:
+    """Return the value without surrounding spaces, or None if it is not a string."""
+    if not isinstance(value, str):
+        return None
+    return value.strip()
+
+
 def validate_fault(payload: dict) -> dict[str, str]:
     """Return a dict of field -> error message. Empty dict means valid."""
     errors: dict[str, str] = {}
@@ -58,8 +65,10 @@ def validate_fault(payload: dict) -> dict[str, str]:
     if not VEHICLE_ID_PATTERN.fullmatch(vehicle_id):
         errors["vehicle_id"] = "Vehicle ID must look like LOC-1234 (2-4 capital letters, dash, 3-5 digits)."
 
-    component = str(payload.get("component", "")).strip()
-    if not component:
+    component = _clean_text(payload.get("component", ""))
+    if component is None:
+        errors["component"] = "Component must be text."
+    elif not component:
         errors["component"] = "Component is required."
     elif len(component) > COMPONENT_MAX:
         errors["component"] = f"Component must be at most {COMPONENT_MAX} characters."
@@ -68,8 +77,10 @@ def validate_fault(payload: dict) -> dict[str, str]:
     if severity not in SEVERITIES:
         errors["severity"] = f"Severity must be one of: {', '.join(SEVERITIES)}."
 
-    description = str(payload.get("description", "")).strip()
-    if not DESCRIPTION_MIN <= len(description) <= DESCRIPTION_MAX:
+    description = _clean_text(payload.get("description", ""))
+    if description is None:
+        errors["description"] = "Description must be text."
+    elif not DESCRIPTION_MIN <= len(description) <= DESCRIPTION_MAX:
         errors["description"] = f"Description must be between {DESCRIPTION_MIN} and {DESCRIPTION_MAX} characters."
 
     return errors
