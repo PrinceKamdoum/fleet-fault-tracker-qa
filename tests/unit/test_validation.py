@@ -70,5 +70,16 @@ def test_component_required_and_limited(valid_fault):
     assert "component" not in validate_fault({**valid_fault, "component": "c" * 60})
 
 
+@pytest.mark.parametrize("field", ["component", "description"])
+@pytest.mark.parametrize(
+    "value",
+    [12345678901, 1234567.891, ["Brake pressure drops"], {"text": "Brake pressure drops"}],
+    ids=["int", "float", "list", "dict"],
+)
+def test_non_string_text_field_is_rejected(valid_fault, field, value):
+    # Each value, converted with str(), would be 10-60 characters long and pass the length checks.
+    assert field in validate_fault({**valid_fault, field: value})
+
+
 def test_missing_fields_report_every_error():
     assert set(validate_fault({})) == {"vehicle_id", "component", "severity", "description"}
