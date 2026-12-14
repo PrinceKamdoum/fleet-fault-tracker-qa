@@ -45,6 +45,19 @@ def test_create_with_invalid_data_returns_422_with_field_errors(client, valid_fa
     assert set(response.get_json()["errors"]) == {"vehicle_id", "severity"}
 
 
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("component", 123),  # a number as component
+        ("description", 12345678901),  # a number long enough to pass the length check
+    ],
+)
+def test_create_with_non_string_field_returns_422(client, valid_fault, field, value):
+    response = create(client, {**valid_fault, field: value})
+    assert response.status_code == 422
+    assert field in response.get_json()["errors"]
+
+
 @pytest.mark.parametrize("body", ["not json", "[1, 2]", ""])
 def test_create_rejects_non_object_body(client, body):
     response = client.post("/api/faults", data=body, content_type="application/json")
